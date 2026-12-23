@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>张三 - 个人简历与作品集</title>
+  <title>个人简历与作品集</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -25,8 +25,6 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-
-    /* 顶部个人信息 */
     header {
       border-bottom: 2px solid var(--text);
       padding-bottom: 20px;
@@ -41,19 +39,14 @@
     .subtitle { color: var(--muted); font-size: 1rem; margin-top: 4px; }
     .contact { font-size: 0.9rem; color: var(--muted); text-align: right; }
     .contact div { margin-bottom: 2px; }
-
-    /* 通用区块标题 */
     section { margin-bottom: 32px; }
     h2 {
       font-size: 1.15rem;
-      text-transform: uppercase;
       letter-spacing: 0.5px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 6px;
       margin-bottom: 16px;
     }
-
-    /* 简历条目（教育 & 经历） */
     .item { margin-bottom: 18px; }
     .item-header {
       display: flex;
@@ -66,8 +59,6 @@
     .item-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 6px; }
     .item ul { padding-left: 18px; font-size: 0.95rem; }
     .item li { margin-bottom: 4px; }
-
-    /* 技能标签 */
     .skills { display: flex; flex-wrap: wrap; gap: 8px; }
     .skill-tag {
       background: var(--surface);
@@ -76,8 +67,6 @@
       border-radius: 999px;
       font-size: 0.88rem;
     }
-
-    /* 作品集网格卡片 */
     .portfolio-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -90,11 +79,6 @@
       background: var(--bg);
       display: flex;
       flex-direction: column;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
     }
     .card-media {
       width: 100%;
@@ -114,136 +98,75 @@
     .card-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 6px; }
     .card-desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
     .card-links { display: flex; gap: 12px; font-size: 0.88rem; font-weight: 500; }
-
-    /* 打印模式：自动优化为A4一页纸简历 */
     @media print {
       body { padding: 0; max-width: 100%; }
-      .no-print { display: none; }
-      .card { break-inside: avoid; box-shadow: none; }
+      .card { break-inside: avoid; }
     }
-    @media (max-width: 600px) {
-      .contact { text-align: left; }
-    }
+    @media (max-width: 600px) { .contact { text-align: left; } }
   </style>
 </head>
 <body>
+  <div id="app">正在加载简历内容...</div>
 
-  <!-- 1. 个人信息 -->
-  <header>
-    <div>
-      <h1>你的名字</h1>
-      <div class="subtitle">求职意向：前端开发 / 产品设计 / 视觉设计师（可修改）</div>
-    </div>
-    <div class="contact">
-      <div>电话：138-0000-0000</div>
-      <div>邮箱：yourname@example.com</div>
-      <div>城市：上海 · 可随时到岗</div>
-    </div>
-  </header>
+  <script>
+    fetch('./data.json?t=' + Date.now())
+      .then(res => res.json())
+      .then(data => {
+        document.title = (data.name || '个人') + ' - 简历与作品集';
+        const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-  <!-- 2. 教育经历 -->
-  <section>
-    <h2>教育背景</h2>
-    <div class="item">
-      <div class="item-header">
-        <span>某某大学 · 计算机科学与技术（本科）</span>
-        <span>2021.09 – 2025.06</span>
-      </div>
-      <div class="item-sub">GPA：3.8 / 4.0（专业前 10%） · 校级一等奖学金</div>
-    </div>
-  </section>
+        const contactHtml = (data.contact || []).map(c => `<div>${esc(c)}</div>`).join('');
+        const eduHtml = (data.education || []).map(e => `
+          <div class="item">
+            <div class="item-header"><span>${esc(e.school)}</span><span>${esc(e.period)}</span></div>
+            ${e.detail ? `<div class="item-sub">${esc(e.detail)}</div>` : ''}
+          </div>`).join('');
 
-  <!-- 3. 工作 / 实习经历 -->
-  <section>
-    <h2>工作与实习经历</h2>
-    <div class="item">
-      <div class="item-header">
-        <span>某某科技有限公司 · 产品/研发实习生</span>
-        <span>2024.06 – 2024.09</span>
-      </div>
-      <ul>
-        <li>负责核心业务看板改版，优化交互流程，使页面加载速度提升 35%。</li>
-        <li>独立输出 12 套可视化组件规范，推动设计稿与前端代码还原度达到 98%。</li>
-      </ul>
-    </div>
-    <div class="item">
-      <div class="item-header">
-        <span>校园创新实验室 · 项目负责人</span>
-        <span>2023.03 – 2024.05</span>
-      </div>
-      <ul>
-        <li>带领 4 人团队完成智能日程管理小程序从 0 到 1 上线，累计服务校内用户 2,000+。</li>
-      </ul>
-    </div>
-  </section>
+        const expHtml = (data.experience || []).map(x => `
+          <div class="item">
+            <div class="item-header"><span>${esc(x.role)}</span><span>${esc(x.period)}</span></div>
+            <ul>${(x.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+          </div>`).join('');
 
-  <!-- 4. 技能列表 -->
-  <section>
-    <h2>核心技能</h2>
-    <div class="skills">
-      <span class="skill-tag">HTML / CSS / JavaScript</span>
-      <span class="skill-tag">React / Vue</span>
-      <span class="skill-tag">Figma / 原型设计</span>
-      <span class="skill-tag">Python 数据分析</span>
-      <span class="skill-tag">Git / Cloudflare 部署</span>
-      <span class="skill-tag">CET-6（流利读写）</span>
-    </div>
-  </section>
+        const skillsHtml = (data.skills || []).map(s => `<span class="skill-tag">${esc(s)}</span>`).join('');
 
-  <!-- 5. 视觉 / 项目作品集 -->
-  <section>
-    <h2>项目与视觉作品集</h2>
-    <div class="portfolio-grid">
+        const projHtml = (data.projects || []).map(p => {
+          const media = p.video
+            ? `<video class="card-media" src="${esc(p.video)}" controls muted playsinline ${p.image ? `poster="${esc(p.image)}"` : ''}></video>`
+            : (p.image ? `<img class="card-media" src="${esc(p.image)}" alt="${esc(p.title)}" />` : '');
+          return `
+            <article class="card">
+              ${media}
+              <div class="card-body">
+                <div>
+                  <div class="card-title">${esc(p.title)}</div>
+                  <p class="card-desc">${esc(p.desc)}</p>
+                </div>
+                <div class="card-links">
+                  ${p.demoUrl ? `<a href="${esc(p.demoUrl)}" target="_blank">在线演示 →</a>` : ''}
+                  ${p.repoUrl ? `<a href="${esc(p.repoUrl)}" target="_blank">项目详情</a>` : ''}
+                </div>
+              </div>
+            </article>`;
+        }).join('');
 
-      <!-- 作品卡片 1：图文展示 -->
-      <article class="card">
-        <!-- 把图片传到仓库 images 文件夹后，修改 src 路径即可 -->
-        <img class="card-media" src="./images/project1.jpg" alt="项目一封面"
-             onerror="this.style.display='none'" />
-        <div class="card-body">
-          <div>
-            <div class="card-title">作品名称一：数据可视化看板</div>
-            <p class="card-desc">一句话概括项目背景、你的核心贡献以及最终达成的量化成果。</p>
-          </div>
-          <div class="card-links">
-            <a href="https://你的在线Demo链接" target="_blank">在线 Demo →</a>
-            <a href="https://github.com" target="_blank">源码 / 详情</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- 作品卡片 2：内置本地轻量视频演示 -->
-      <article class="card">
-        <!-- 建议放 5MB 以内的 mp4 录屏；若视频较大建议改用下方 B站外链 -->
-        <video class="card-media" src="./images/demo.mp4" controls muted playsinline poster="./images/project2.jpg"></video>
-        <div class="card-body">
-          <div>
-            <div class="card-title">作品名称二：交互原型与动效演示</div>
-            <p class="card-desc">支持直接在网页内播放操作录屏，直观展示交互细节与流畅度。</p>
-          </div>
-          <div class="card-links">
-            <a href="https://bilibili.com" target="_blank">B站高清完整版 →</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- 作品卡片 3：纯图文 / 设计稿链接 -->
-      <article class="card">
-        <img class="card-media" src="./images/project3.jpg" alt="项目三封面"
-             onerror="this.style.display='none'" />
-        <div class="card-body">
-          <div>
-            <div class="card-title">作品名称三：品牌视觉与移动端改版</div>
-            <p class="card-desc">重塑视觉识别系统与核心下单链路，转化率提升 18%。</p>
-          </div>
-          <div class="card-links">
-            <a href="https://你的在线展示链接" target="_blank">查看完整作品集 →</a>
-          </div>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
+        document.getElementById('app').innerHTML = `
+          <header>
+            <div>
+              <h1>${esc(data.name)}</h1>
+              <div class="subtitle">${esc(data.subtitle)}</div>
+            </div>
+            <div class="contact">${contactHtml}</div>
+          </header>
+          <section><h2>教育背景</h2>${eduHtml}</section>
+          <section><h2>工作与实习经历</h2>${expHtml}</section>
+          <section><h2>核心技能</h2><div class="skills">${skillsHtml}</div></section>
+          <section><h2>项目与视觉作品集</h2><div class="portfolio-grid">${projHtml}</div></section>
+        `;
+      })
+      .catch(() => {
+        document.getElementById('app').innerHTML = '<p>尚未检测到简历数据，请先在 Pages CMS 后台填写并保存一次内容。</p>';
+      });
+  </script>
 </body>
 </html>
