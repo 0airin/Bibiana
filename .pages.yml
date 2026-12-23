@@ -1,0 +1,76 @@
+media:
+  input: images
+  output: ./images
+
+content:
+  - name: profile
+    label: 个人简历与作品集
+    type: file
+    path: data.json
+    fields:
+      - name: name
+        label: 姓名
+        type: string
+      - name: subtitle
+        label: 求职意向与简介
+        type: string
+      - name: contact
+        label: 联系方式（电话 / 邮箱 / 城市）
+        type: string
+        list: true
+      - name: education
+        label: 教育背景
+        type: object
+        list: true
+        fields:
+          - name: school
+            label: 学校与专业
+            type: string
+          - name: period
+            label: 时间段
+            type: string
+          - name: detail
+            label: 成绩与荣誉
+            type: string
+      - name: experience
+        label: 工作与实习经历
+        type: object
+        list: true
+        fields:
+          - name: role
+            label: 公司与职位
+            type: string
+          - name: period
+            label: 时间段
+            type: string
+          - name: bullets
+            label: 工作内容要点
+            type: string
+            list: true
+      - name: skills
+        label: 核心技能标签
+        type: string
+        list: true
+      - name: projects
+        label: 项目与视觉作品集
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: 作品名称
+            type: string
+          - name: image
+            label: 作品封面图
+            type: image
+          - name: video
+            label: 演示视频（可选，支持上传MP4）
+            type: file
+          - name: desc
+            label: 作品简介
+            type: text
+          - name: demoUrl
+            label: 在线Demo或B站链接
+            type: string
+          - name: repoUrl
+            label: 源码或详情链接（可选）
+            type: string
